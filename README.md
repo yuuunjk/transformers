@@ -28,7 +28,7 @@ assets/bots/{id}.webp      22명 실사 영화 모습 640×640 (오토봇 12 + �
 app-icon-180/192/512.png   앱 아이콘 (딥네이비 메탈릭 + 크림슨 엠블럼)
 app-icon-maskable-*.png    마스커블 아이콘 (세이프존 여백 확보)
 manifest.webmanifest       name: "트랜스포머"
-sw.js                      오프라인 캐시 (transformers-dex-v13)
+sw.js                      오프라인 캐시 (transformers-dex-v15)
 screenshots/               화면 캡처
 ```
 
