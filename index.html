@@ -1118,12 +1118,6 @@
       linear-gradient(180deg,var(--panel-2),var(--panel));
     box-shadow:0 30px 70px rgba(0,0,0,.55);
   }
-  .mglk-x{
-    position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);
-    background:rgba(255,255,255,.05);color:var(--muted);font-size:17px;font-weight:900;cursor:pointer;line-height:1;
-  }
-  html[data-theme="light"] .mglk-x{background:rgba(255,255,255,.8)}
-  .mglk-x:hover{color:var(--txt);border-color:var(--line-strong)}
   .mglk-ico{font-size:52px;line-height:1;margin-bottom:10px;filter:drop-shadow(0 8px 18px rgba(61,155,255,.35))}
   .mglk-eyebrow{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:900}
   .mglk-title{margin:7px 0 10px;font-size:25px;font-weight:900;letter-spacing:-.01em;line-height:1.3;overflow-wrap:anywhere}
@@ -1494,7 +1488,6 @@
 <div class="mglk" id="mgLockPop" role="dialog" aria-modal="true" aria-labelledby="mglkTitle" aria-describedby="mglkMain" hidden>
   <div class="mglk-back" id="mglkBack" aria-hidden="true"></div>
   <div class="mglk-card" role="document">
-    <button class="mglk-x" id="mglkX" type="button" aria-label="닫기">✕</button>
     <div class="mglk-ico" id="mglkIco" aria-hidden="true">🔒</div>
     <div class="mglk-eyebrow">Cybertron Arcade · Mini Games</div>
     <h2 class="mglk-title" id="mglkTitle">미니게임은 아직 잠겨 있어요</h2>
@@ -3136,8 +3129,8 @@
     pop.hidden = false;
     document.body.style.overflow = "hidden";
     mgPopOpen = true;
-    var x = document.getElementById("mglkX");
-    if(x && x.focus) try{ x.focus({ preventScroll:true }); }catch(e){ try{ x.focus(); }catch(e2){} }
+    var firstBtn = document.getElementById("mglkOk");
+    if(firstBtn && firstBtn.focus) try{ firstBtn.focus({ preventScroll:true }); }catch(e){ try{ firstBtn.focus(); }catch(e2){} }
   }
   function mgPopHide(){
     var pop = document.getElementById("mgLockPop");
@@ -4121,10 +4114,8 @@
   function mgPopInit(){
     var pop = document.getElementById("mgLockPop");
     if(!pop) return;
-    var x = document.getElementById("mglkX");
     var back = document.getElementById("mglkBack");
     var ok = document.getElementById("mglkOk");
-    if(x) x.addEventListener("click", mgPopHide);
     if(back) back.addEventListener("click", mgPopHide);
     if(ok) ok.addEventListener("click", mgPopHide);
     pop.addEventListener("click", function(ev){
