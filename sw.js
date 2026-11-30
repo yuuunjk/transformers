@@ -1,16 +1,17 @@
 /* 트랜스포머 도감 서비스 워커
    삼성 인터넷·크롬이 웹앱(WebAPK)으로 설치할 수 있게 해 주는 최소 SW.
-   - 설치 시: 앱 화면과 22명(오토봇 12 + 디셉티콘 10) 실사 영화 모습을 미리 받아 둔다.
+   - 설치 시: 앱 화면과 53명(오토봇 32 + 디셉티콘 17 + 그 외 4) 공식 자료 모습을 미리 받아 둔다.
    - v12: 🎮 미니게임 탭(1:1 VS·키 줄세우기·퀴즈·최애 3인 팀) 추가.
    - v12: 📲 앱 설치 버튼 + 설치 안내 모달(삼성 인터넷·아이폰 사파리).
    - v13: 🔒 오늘의 공부 완료로 해금 + 잠금 안내 팝업 · 미니게임 글씨 확대 · VS/최애 3인 팀 상세 전투 분석.
    - v14: 👀 가독성 개선 — 작은 글씨(11~12px) 키움 · 라이트 테마 글자 대비 강화 · 줄바꿈(단어 유지) · 카드·목차·필터가 휴대폰에서 잘리지 않게 정리.
    - v15: 🔒 미니게임 잠금 안내 팝업의 중복 ✕ 닫기 버튼 제거 — 「알겠어요」 버튼 하나로 닫는다.
    - v16: 헤더의 📲 앱 설치 버튼과 설치 안내 모달 제거 — 설치는 브라우저 메뉴(홈 화면에 추가 / 앱 설치)로. 매니페스트·아이콘·SW는 그대로.
+   - v17: ✨ 그 외 진영(고대 프라임·옵티머스 강화 형태) 추가 · 미수록 캐릭터 31명 보강 — 도감 53명.
    - 화면(index.html·매니페스트)은 네트워크 우선 → 새 버전이 바로 반영된다.
    - 그림·아이콘은 캐시 우선 → 오프라인에서도 그림이 보인다.
 */
-const VERSION = "transformers-dex-v16";
+const VERSION = "transformers-dex-v17";
 const SHELL = [
   "./",
   "./index.html",
@@ -41,7 +42,38 @@ const SHELL = [
   "./assets/bots/lockdown.webp",
   "./assets/bots/brawl.webp",
   "./assets/bots/scourge.webp",
-  "./assets/bots/nightbird.webp"
+  "./assets/bots/nightbird.webp",
+  "./assets/bots/sideswipe.webp",
+  "./assets/bots/crosshairs.webp",
+  "./assets/bots/drift.webp",
+  "./assets/bots/jolt.webp",
+  "./assets/bots/jetfire.webp",
+  "./assets/bots/wheelie.webp",
+  "./assets/bots/brains.webp",
+  "./assets/bots/leadfoot.webp",
+  "./assets/bots/topspin.webp",
+  "./assets/bots/roadbuster.webp",
+  "./assets/bots/skids.webp",
+  "./assets/bots/mudflap.webp",
+  "./assets/bots/chromia.webp",
+  "./assets/bots/moonracer.webp",
+  "./assets/bots/scorn.webp",
+  "./assets/bots/slug.webp",
+  "./assets/bots/strafe.webp",
+  "./assets/bots/slash.webp",
+  "./assets/bots/slog.webp",
+  "./assets/bots/snarl.webp",
+  "./assets/bots/sentinel.webp",
+  "./assets/bots/fallen.webp",
+  "./assets/bots/devastator.webp",
+  "./assets/bots/scorponok.webp",
+  "./assets/bots/mixmaster.webp",
+  "./assets/bots/hatchet.webp",
+  "./assets/bots/dispensor.webp",
+  "./assets/bots/jetpower.webp",
+  "./assets/bots/jetwing.webp",
+  "./assets/bots/knight.webp",
+  "./assets/bots/dynasty.webp"
 ];
 
 self.addEventListener("install", (event) => {
