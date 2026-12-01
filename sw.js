@@ -1,6 +1,6 @@
 /* 트랜스포머 도감 서비스 워커
    삼성 인터넷·크롬이 웹앱(WebAPK)으로 설치할 수 있게 해 주는 최소 SW.
-   - 설치 시: 앱 화면과 53명(오토봇 32 + 디셉티콘 17 + 그 외 4) 공식 자료 모습을 미리 받아 둔다.
+   - 설치 시: 앱 화면과 54명(오토봇 32 + 디셉티콘 18 + 그 외 4) 공식 자료 모습을 미리 받아 둔다.
    - v12: 🎮 미니게임 탭(1:1 VS·키 줄세우기·퀴즈·최애 3인 팀) 추가.
    - v12: 📲 앱 설치 버튼 + 설치 안내 모달(삼성 인터넷·아이폰 사파리).
    - v13: 🔒 오늘의 공부 완료로 해금 + 잠금 안내 팝업 · 미니게임 글씨 확대 · VS/최애 3인 팀 상세 전투 분석.
@@ -8,10 +8,11 @@
    - v15: 🔒 미니게임 잠금 안내 팝업의 중복 ✕ 닫기 버튼 제거 — 「알겠어요」 버튼 하나로 닫는다.
    - v16: 헤더의 📲 앱 설치 버튼과 설치 안내 모달 제거 — 설치는 브라우저 메뉴(홈 화면에 추가 / 앱 설치)로. 매니페스트·아이콘·SW는 그대로.
    - v17: ✨ 그 외 진영(고대 프라임·옵티머스 강화 형태) 추가 · 미수록 캐릭터 31명 보강 — 도감 53명.
+   - v18: ⚔️ 컨스트럭티콘 램페이지(데바스테이터 왼쪽 다리) 추가 — 도감 54명.
    - 화면(index.html·매니페스트)은 네트워크 우선 → 새 버전이 바로 반영된다.
    - 그림·아이콘은 캐시 우선 → 오프라인에서도 그림이 보인다.
 */
-const VERSION = "transformers-dex-v17";
+const VERSION = "transformers-dex-v18";
 const SHELL = [
   "./",
   "./index.html",
@@ -73,7 +74,8 @@ const SHELL = [
   "./assets/bots/jetpower.webp",
   "./assets/bots/jetwing.webp",
   "./assets/bots/knight.webp",
-  "./assets/bots/dynasty.webp"
+  "./assets/bots/dynasty.webp",
+  "./assets/bots/rampage.webp"
 ];
 
 self.addEventListener("install", (event) => {
