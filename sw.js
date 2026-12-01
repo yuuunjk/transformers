@@ -9,7 +9,7 @@
    - v16: 헤더의 📲 앱 설치 버튼과 설치 안내 모달 제거 — 설치는 브라우저 메뉴(홈 화면에 추가 / 앱 설치)로. 매니페스트·아이콘·SW는 그대로.
    - v17: ✨ 그 외 진영(고대 프라임·옵티머스 강화 형태) 추가 · 미수록 캐릭터 31명 보강 — 도감 53명.
    - v18: ⚔️ 컨스트럭티콘 램페이지(데바스테이터 왼쪽 다리) 추가 — 도감 54명.
-   - v19: 🗂️ 미수록 캐릭터 53명 대확장(컨스트럭티콘 6·드레드·인섹티콘·시커·맥시멀·유니크론 등) — 도감 107명.
+   - v19: 🗂️ 미수록 캐릭터 53명 대확장(컨스트럭티콘 6·드레드·인섹티콘·시커·맥시멀·유니크론 등) — 도감 108명.
    - 화면(index.html·매니페스트)은 네트워크 우선 → 새 버전이 바로 반영된다.
    - 그림·아이콘은 캐시 우선 → 오프라인에서도 그림이 보인다.
 */
@@ -77,6 +77,7 @@ const SHELL = [
   "./assets/bots/knight.webp",
   "./assets/bots/dynasty.webp",
   "./assets/bots/rampage.webp",
+  "./assets/bots/onslaught.webp",
   "./assets/bots/cliffjumper.webp",
   "./assets/bots/brawn.webp",
   "./assets/bots/hotrod.webp",
