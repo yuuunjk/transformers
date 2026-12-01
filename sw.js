@@ -9,10 +9,11 @@
    - v16: 헤더의 📲 앱 설치 버튼과 설치 안내 모달 제거 — 설치는 브라우저 메뉴(홈 화면에 추가 / 앱 설치)로. 매니페스트·아이콘·SW는 그대로.
    - v17: ✨ 그 외 진영(고대 프라임·옵티머스 강화 형태) 추가 · 미수록 캐릭터 31명 보강 — 도감 53명.
    - v18: ⚔️ 컨스트럭티콘 램페이지(데바스테이터 왼쪽 다리) 추가 — 도감 54명.
+   - v19: 🗂️ 미수록 캐릭터 53명 대확장(컨스트럭티콘 6·드레드·인섹티콘·시커·맥시멀·유니크론 등) — 도감 107명.
    - 화면(index.html·매니페스트)은 네트워크 우선 → 새 버전이 바로 반영된다.
    - 그림·아이콘은 캐시 우선 → 오프라인에서도 그림이 보인다.
 */
-const VERSION = "transformers-dex-v18";
+const VERSION = "transformers-dex-v19";
 const SHELL = [
   "./",
   "./index.html",
@@ -75,7 +76,60 @@ const SHELL = [
   "./assets/bots/jetwing.webp",
   "./assets/bots/knight.webp",
   "./assets/bots/dynasty.webp",
-  "./assets/bots/rampage.webp"
+  "./assets/bots/rampage.webp",
+  "./assets/bots/cliffjumper.webp",
+  "./assets/bots/brawn.webp",
+  "./assets/bots/hotrod.webp",
+  "./assets/bots/kup.webp",
+  "./assets/bots/blurr.webp",
+  "./assets/bots/springer.webp",
+  "./assets/bots/wreckgar.webp",
+  "./assets/bots/perceptor.webp",
+  "./assets/bots/blaster.webp",
+  "./assets/bots/sunstreaker.webp",
+  "./assets/bots/smokescreen.webp",
+  "./assets/bots/redalert.webp",
+  "./assets/bots/trailbreaker.webp",
+  "./assets/bots/elita1.webp",
+  "./assets/bots/bulkhead.webp",
+  "./assets/bots/stratosphere.webp",
+  "./assets/bots/sqweeks.webp",
+  "./assets/bots/cogman.webp",
+  "./assets/bots/daytrader.webp",
+  "./assets/bots/canopy.webp",
+  "./assets/bots/longhaul.webp",
+  "./assets/bots/scrapper.webp",
+  "./assets/bots/scavenger.webp",
+  "./assets/bots/hightower.webp",
+  "./assets/bots/overload.webp",
+  "./assets/bots/skipjack.webp",
+  "./assets/bots/sideways.webp",
+  "./assets/bots/grindor.webp",
+  "./assets/bots/frenzy.webp",
+  "./assets/bots/ravage.webp",
+  "./assets/bots/laserbeak.webp",
+  "./assets/bots/thundercracker.webp",
+  "./assets/bots/skywarp.webp",
+  "./assets/bots/crankcase.webp",
+  "./assets/bots/crowbar.webp",
+  "./assets/bots/mohawk.webp",
+  "./assets/bots/dreadbot.webp",
+  "./assets/bots/berserker.webp",
+  "./assets/bots/dropkick.webp",
+  "./assets/bots/shatter.webp",
+  "./assets/bots/blitzwing.webp",
+  "./assets/bots/battletrap.webp",
+  "./assets/bots/cyclonus.webp",
+  "./assets/bots/kickback.webp",
+  "./assets/bots/shrapnel.webp",
+  "./assets/bots/bombshell.webp",
+  "./assets/bots/galvatron.webp",
+  "./assets/bots/transit.webp",
+  "./assets/bots/unicron.webp",
+  "./assets/bots/optimusprimal.webp",
+  "./assets/bots/cheetor.webp",
+  "./assets/bots/rhinox.webp",
+  "./assets/bots/airazor.webp"
 ];
 
 self.addEventListener("install", (event) => {
