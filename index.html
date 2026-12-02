@@ -9144,13 +9144,14 @@ input::placeholder,textarea::placeholder{color:rgba(229,229,229,0.55) !important
   }
   function openGate(purpose){
     gatePurpose = (purpose === "settings") ? "settings" : "minigame";
+    var m = tfLockMode();
     var tabs = document.getElementById("tfGateTabs");
-    if(tabs) tabs.hidden = !(hasPattern() && hasPin());
+    if(tabs) tabs.hidden = (m !== "both");   /* 설정에서 고른 방식만 보여 준다 */
     var sub = document.getElementById("tfGateSub");
     if(sub) sub.textContent = gatePurpose === "settings"
       ? "설정은 부모님만 열 수 있어요"
       : "미니게임은 부모님만 열 수 있어요";
-    gateSetMode(tfLockMode() === "pattern" ? "pattern" : "pin");
+    gateSetMode(m === "pattern" ? "pattern" : "pin");
     if(mgPopOpen) mgPopHide();
     tfOpen("tfGate", true);
     document.body.style.overflow = "hidden";
@@ -9159,7 +9160,8 @@ input::placeholder,textarea::placeholder{color:rgba(229,229,229,0.55) !important
   function gateSubmit(v){
     v = String(v || "");
     if(v.length < 4) return;
-    var ok = (v === EMERGENCY_PIN) || (hasPattern() && v === TLOCK.pattern) || (hasPin() && v === TLOCK.pw);
+    var ok = (v === EMERGENCY_PIN) ||
+      (gateMode === "pattern" ? (hasPattern() && v === TLOCK.pattern) : (hasPin() && v === TLOCK.pw));
     if(!ok){
       gateReset();
       var err = document.getElementById("tfGateErr");
