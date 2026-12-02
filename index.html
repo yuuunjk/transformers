@@ -9146,7 +9146,9 @@ input::placeholder,textarea::placeholder{color:rgba(229,229,229,0.55) !important
     gatePurpose = (purpose === "settings") ? "settings" : "minigame";
     var m = tfLockMode();
     var tabs = document.getElementById("tfGateTabs");
-    if(tabs) tabs.hidden = (m !== "both");   /* 설정에서 고른 방식만 보여 준다 */
+    /* 패턴을 등록했고 '비번만'이 아니면 패턴·비밀번호 탭을 함께 보여 준다.
+       비밀번호 탭은 비상 비밀번호를 누를 수 있는 마지막 문이라 늘 열어 둔다. */
+    if(tabs) tabs.hidden = !(hasPattern() && m !== "pin");
     var sub = document.getElementById("tfGateSub");
     if(sub) sub.textContent = gatePurpose === "settings"
       ? "설정은 부모님만 열 수 있어요"
@@ -9158,6 +9160,8 @@ input::placeholder,textarea::placeholder{color:rgba(229,229,229,0.55) !important
   }
   function closeGate(){ tfOpen("tfGate", false); }
   function gateSubmit(v){
+    /* 비밀번호 탭 — 설정에서 정한 4자리 비번, 그리고 어느 때나 통하는 비상 비밀번호.
+       패턴 탭 — 등록한 패턴. */
     v = String(v || "");
     if(v.length < 4) return;
     var ok = (v === EMERGENCY_PIN) ||
