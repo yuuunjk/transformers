@@ -9098,8 +9098,10 @@ input::placeholder,textarea::placeholder{color:rgba(229,229,229,0.55) !important
   function tfOpen(id, on){
     var el = document.getElementById(id);
     if(el) el.classList.toggle("open", !!on);
+    /* 잠금 창·설정·팝업이 모두 닫혔을 때만 뒤 화면 스크롤을 풀어 준다 */
     if(!document.querySelector(".lkk.open")) setTimeout(function(){
-      if(!document.querySelector(".lkk.open")) document.body.style.overflow = "";
+      var pop = document.getElementById("mgLockPop");
+      if(!document.querySelector(".lkk.open") && pop && pop.hidden) document.body.style.overflow = "";
     }, 0);
   }
   function tfToast(msg){
@@ -9158,7 +9160,11 @@ input::placeholder,textarea::placeholder{color:rgba(229,229,229,0.55) !important
     tfOpen("tfGate", true);
     document.body.style.overflow = "hidden";
   }
-  function closeGate(){ tfOpen("tfGate", false); }
+  function closeGate(){
+    tfOpen("tfGate", false);
+    /* 미니게임을 열려다 그만둔 경우에는 잠금 안내 팝업으로 되돌려 준다 */
+    if(gatePurpose === "minigame" && !mgLockState().ok) mgPopShow();
+  }
   function gateSubmit(v){
     /* 비밀번호 탭 — 설정에서 정한 4자리 비번, 그리고 어느 때나 통하는 비상 비밀번호.
        패턴 탭 — 등록한 패턴. */
