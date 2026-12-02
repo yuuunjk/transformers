@@ -10,10 +10,11 @@
    - v17: ✨ 그 외 진영(고대 프라임·옵티머스 강화 형태) 추가 · 미수록 캐릭터 31명 보강 — 도감 53명.
    - v18: ⚔️ 컨스트럭티콘 램페이지(데바스테이터 왼쪽 다리) 추가 — 도감 54명.
    - v19: 🗂️ 미수록 캐릭터 53명 대확장(컨스트럭티콘 6·드레드·인섹티콘·시커·맥시멀·유니크론 등) — 도감 108명.
+   - v20: 🧩 관계에 이름만 있던 8명 추가(본크러셔·노크 아웃·에어래크니드·스우프·인페르노·브레이크다운·알파 트라이온·브루티쿠스) — 도감 116명 · 유니크론 키 정렬·이름 링크 6쌍 수정.
    - 화면(index.html·매니페스트)은 네트워크 우선 → 새 버전이 바로 반영된다.
    - 그림·아이콘은 캐시 우선 → 오프라인에서도 그림이 보인다.
 */
-const VERSION = "transformers-dex-v19";
+const VERSION = "transformers-dex-v20";
 const SHELL = [
   "./",
   "./index.html",
@@ -130,7 +131,15 @@ const SHELL = [
   "./assets/bots/optimusprimal.webp",
   "./assets/bots/cheetor.webp",
   "./assets/bots/rhinox.webp",
-  "./assets/bots/airazor.webp"
+  "./assets/bots/airazor.webp",
+  "./assets/bots/bonecrusher.webp",
+  "./assets/bots/knockout.webp",
+  "./assets/bots/airachnid.webp",
+  "./assets/bots/swoop.webp",
+  "./assets/bots/inferno.webp",
+  "./assets/bots/breakdown.webp",
+  "./assets/bots/alphatrion.webp",
+  "./assets/bots/bruticus.webp"
 ];
 
 self.addEventListener("install", (event) => {
