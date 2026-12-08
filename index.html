@@ -7502,8 +7502,25 @@ input::placeholder,textarea::placeholder{color:rgba(229,229,229,0.55) !important
   /* ---------- state ---------- */
   var FAV_KEY = "autobotDex.favorites.v1";
   var THEME_KEY = "autobotDex.theme.v1";
+  /* 🔄 새로고침해도 보던 화면 그대로 — 진영·역할·검색어·최애만 보기·도감/미니게임 화면을 남긴다 */
+  var VIEW_KEY = "autobotDex.view.v1";
   var favorites = loadFavorites();
   var state = { faction:"all", role:"all", q:"", favOnly:false, view:"dex" };
+  var savedView = (function(){
+    try{
+      var v = JSON.parse(localStorage.getItem(VIEW_KEY) || "null");
+      return (v && typeof v === "object") ? v : null;
+    }catch(e){ return null; }
+  })();
+  function saveView(){
+    try{
+      localStorage.setItem(VIEW_KEY, JSON.stringify({
+        faction: state.faction, role: state.role, q: state.q,
+        favOnly: !!state.favOnly, view: state.view,
+        mini: (state.view === "minigame" && typeof mgGame !== "undefined" && mgGame) ? mgGame : ""
+      }));
+    }catch(e){}
+  }
 
   function loadFavorites(){
     try{
@@ -7579,6 +7596,7 @@ input::placeholder,textarea::placeholder{color:rgba(229,229,229,0.55) !important
           window.scrollTo(0, 0);
         }
         render();
+        saveView();
       });
       wrap.appendChild(btn);
     });
@@ -7609,7 +7627,7 @@ input::placeholder,textarea::placeholder{color:rgba(229,229,229,0.55) !important
       btn.dataset.role = r.key;
       btn.setAttribute("aria-pressed", String(state.role === r.key));
       btn.innerHTML = '<span aria-hidden="true">'+r.icon+'</span>'+r.label+'<span class="n">0</span>';
-      btn.addEventListener("click", function(){ state.role = r.key; render(); });
+      btn.addEventListener("click", function(){ state.role = r.key; render(); saveView(); });
       wrap.appendChild(btn);
     });
     refreshRoleCounts();
@@ -7857,12 +7875,13 @@ input::placeholder,textarea::placeholder{color:rgba(229,229,229,0.55) !important
   searchEl.addEventListener("input", function(){
     clearTimeout(searchTimer);
     var v = searchEl.value;
-    searchTimer = setTimeout(function(){ state.q = v; render(); }, 90);
+    searchTimer = setTimeout(function(){ state.q = v; render(); saveView(); }, 90);
   });
 
   document.getElementById("favToggle").addEventListener("click", function(){
     state.favOnly = !state.favOnly;
     render();
+    saveView();
   });
 
   document.getElementById("themeBtn").addEventListener("click", function(){
@@ -9049,6 +9068,7 @@ input::placeholder,textarea::placeholder{color:rgba(229,229,229,0.55) !important
     if(key === "quiz") quizInit();
     if(key === "team") tmRender();
     syncMGLimits();
+    saveView();
     window.scrollTo(0, 0);
   }
   function mgBack(){
@@ -9057,6 +9077,7 @@ input::placeholder,textarea::placeholder{color:rgba(229,229,229,0.55) !important
     var hero = document.getElementById("mgHero");
     if(hero) hero.hidden = false;
     mgGame = null;
+    saveView();
     window.scrollTo(0, 0);
   }
   function setView(v){
@@ -9088,6 +9109,7 @@ input::placeholder,textarea::placeholder{color:rgba(229,229,229,0.55) !important
       syncMGLimits();
     }
     render();
+    saveView();
     window.scrollTo(0, 0);
   }
 
@@ -9722,8 +9744,23 @@ input::placeholder,textarea::placeholder{color:rgba(229,229,229,0.55) !important
 
   /* ---------- start ---------- */
   document.body.setAttribute("data-view", "dex");
+  (function restoreView(){
+    if(!savedView) return;
+    var FAC = FACTIONS.map(function(f){ return f.key; });
+    var ROL = ROLES.map(function(r){ return r.key; });
+    if(FAC.indexOf(savedView.faction) !== -1) state.faction = savedView.faction;
+    if(ROL.indexOf(savedView.role) !== -1) state.role = savedView.role;
+    /* 고른 진영에 그 역할이 없으면 역할은 '전체'로 되돌린다 (앱에서 칩을 누를 때와 같은 규칙) */
+    if(state.role !== "all" && !factionBots().some(function(b){ return b.role === state.role; })) state.role = "all";
+    if(typeof savedView.q === "string" && savedView.q.length <= 40) state.q = savedView.q;
+    state.favOnly = !!savedView.favOnly;
+  })();
   buildFactionFilters();
   buildFilters();
+  if(state.q){
+    var sEl = document.getElementById("search");
+    if(sEl) sEl.value = state.q;
+  }
   render();
   mgInit();
   mgPopInit();
@@ -9732,7 +9769,15 @@ input::placeholder,textarea::placeholder{color:rgba(229,229,229,0.55) !important
   mgWatchClock();
   mgWatchReturn();
   var mgParams = mgReadParams();
-  setView(mgParams.tab === "minigame" ? "minigame" : "dex");
+  var wantMini = (mgParams.tab === "minigame") || (!mgParams.tab && !!savedView && savedView.view === "minigame");
+  /* 미니게임은 잠금(공부·부모님 확인·시간)을 그대로 따른다 — 잠겨 있으면 도감으로 연다 */
+  if(wantMini && mgLockState().ok){
+    setView("minigame");
+    if(savedView && ["vs","height","quiz","team"].indexOf(savedView.mini) !== -1) mgOpen(savedView.mini);
+    saveView();
+  }else{
+    setView("dex");
+  }
 
   /* ---------- service worker ---------- */
   if("serviceWorker" in navigator){
