@@ -12,7 +12,6 @@
     "standalone",
     "minimal-ui"
   ],
-  "orientation": "any",
   "background_color": "#050a18",
   "theme_color": "#071226",
   "categories": [
