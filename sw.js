@@ -19,7 +19,8 @@
    - 화면(index.html·매니페스트)은 네트워크 우선 → 새 버전이 바로 반영된다.
    - 그림·아이콘은 캐시 우선 → 오프라인에서도 그림이 보인다.
 */
-const VERSION = "transformers-dex-v23-r5";
+/* v23-r6 — 🏠 2026-12-18 — 보던 탭·화면 기억(localStorage)을 sessionStorage 로 옮겨, 앱을 끝까지 닫았다 새로 열면 기본 홈 화면부터 연다 (같은 창 새로고침은 그대로). 화면 버전 그대로, 캐시만 올림 */
+const VERSION = "transformers-dex-v23-r6";
 const SHELL = [
   "./",
   "./index.html",

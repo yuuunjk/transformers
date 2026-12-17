@@ -7502,19 +7502,22 @@ input::placeholder,textarea::placeholder{color:rgba(229,229,229,0.55) !important
   /* ---------- state ---------- */
   var FAV_KEY = "autobotDex.favorites.v1";
   var THEME_KEY = "autobotDex.theme.v1";
-  /* 🔄 새로고침해도 보던 화면 그대로 — 진영·역할·검색어·최애만 보기·도감/미니게임 화면을 남긴다 */
+  /* 🔄 새로고침해도 보던 화면 그대로 — 진영·역할·검색어·최애만 보기·도감/미니게임 화면을 남긴다
+     2026-12-18 — 보던 자리는 sessionStorage 에 둔다(사용자: "모든 앱은 종료했다가 새로 열면 가장 기본적인
+     홈화면을 열도록 해"). 같은 창에서 새로고침하면 그대로지만, 앱을 끝까지 닫았다 새로 열면 비어 있어
+     📖 도감 첫 화면부터 열린다. 최애(FAV_KEY)·테마는 그대로 localStorage 다. */
   var VIEW_KEY = "autobotDex.view.v1";
   var favorites = loadFavorites();
   var state = { faction:"all", role:"all", q:"", favOnly:false, view:"dex" };
   var savedView = (function(){
     try{
-      var v = JSON.parse(localStorage.getItem(VIEW_KEY) || "null");
+      var v = JSON.parse(sessionStorage.getItem(VIEW_KEY) || "null");
       return (v && typeof v === "object") ? v : null;
     }catch(e){ return null; }
   })();
   function saveView(){
     try{
-      localStorage.setItem(VIEW_KEY, JSON.stringify({
+      sessionStorage.setItem(VIEW_KEY, JSON.stringify({
         faction: state.faction, role: state.role, q: state.q,
         favOnly: !!state.favOnly, view: state.view,
         mini: (state.view === "minigame" && typeof mgGame !== "undefined" && mgGame) ? mgGame : ""
