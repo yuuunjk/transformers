@@ -1919,6 +1919,13 @@ body.tf-night{overflow:hidden;}
    이게 없으면 카드가 그려지는 순간이 잠금 화면 뒤로 살짝 비친다. (규칙은 본 스크립트와 같다) */
 (function(){
   try{
+    /* v23-r9 — 루틴 확인 앱의 원격 잠금(transformers_lock)이 켜져 있으면 첫 화면부터 잠금 막이 보인다 */
+    if((localStorage.getItem("autobotDex.remoteLock.v1") || "") === "1"){
+      document.body.classList.add("tf-night");
+      var rel = document.getElementById("nightLock");
+      if(rel) rel.setAttribute("aria-hidden", "false");
+      return;
+    }
     var tm = function(v){
       var m = /^(\d{1,2}):(\d{2})$/.exec(String(v || ""));
       if(!m) return null;
@@ -9770,7 +9777,17 @@ body.tf-night{overflow:hidden;}
       return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null;
     }catch(e){ return null; }
   }
+  /* v23-r9 — 루틴 확인 앱의 원격 잠금(transformers_lock) 상태. '1' 이면 시간·요일과 상관없이 잠금 화면이 덮는다.
+     transformers_unlock 또는 부모님 확인(비번·패턴)으로 풀린다. */
+  var NIGHT_REMOTE_LOCK_KEY = "autobotDex.remoteLock.v1";
+  function tfRemoteLockOn(){
+    try{ return (localStorage.getItem(NIGHT_REMOTE_LOCK_KEY) || "") === "1"; }catch(e){ return false; }
+  }
+  function tfRemoteLockSet(on){
+    try{ if(on) localStorage.setItem(NIGHT_REMOTE_LOCK_KEY, "1"); else localStorage.removeItem(NIGHT_REMOTE_LOCK_KEY); }catch(e){}
+  }
   function nightLocked(){
+    if(tfRemoteLockOn()) return true;
     var k = nightWindowKey();
     return !!k && nightUnlockSaved() !== k;
   }
@@ -9778,7 +9795,12 @@ body.tf-night{overflow:hidden;}
     var el = document.getElementById("nightLockClock");
     if(!el) return;
     var now = new Date();
-    if(!nightHours(now)){ el.textContent = ""; return; }
+    if(!nightHours(now)){
+      el.textContent = tfRemoteLockOn()
+        ? ("지금 " + pad2(now.getHours()) + ":" + pad2(now.getMinutes()) + " · 부모님이 다시 열어 주면 볼 수 있어요")
+        : "";
+      return;
+    }
     var B = nlMin(nightRange().to);
     var endAt = new Date(now.getTime());
     endAt.setHours(Math.floor(B / 60), B % 60, 0, 0);
@@ -9794,12 +9816,19 @@ body.tf-night{overflow:hidden;}
     document.body.classList.toggle("tf-night", on);
     if(on !== nlShownLock){ nlResetLock(); nlShownLock = on; }   /* 잠금 화면이 열리고 닫힐 때 입력칸을 비운다 */
     if(el) el.setAttribute("aria-hidden", on ? "false" : "true");
+    var title = document.getElementById("nightLockTitle");
+    if(title) title.textContent = tfRemoteLockOn() ? "부모님이 잠가 두었어요" : "지금은 사용 시간이 아니에요";
     var msg = document.getElementById("nightLockMsg");
     if(msg){
-      var r = nightRange();
-      var from = mgEsc(nlClockText(r.from)), to = mgEsc(nlClockText(r.to));
-      msg.innerHTML = from + " ~ " + to + "는 잠금 시간이에요. " + to + "가 되면 저절로 열려요.<br>" +
-        "부모님이 오른쪽에서 비밀번호나 패턴으로 잠금을 풀어 주세요.";
+      if(tfRemoteLockOn()){
+        msg.innerHTML = "부모님이 지금 잠가 두었어요.<br>" +
+          "부모님이 오른쪽에서 비밀번호나 패턴으로 잠금을 풀어 주세요.";
+      } else {
+        var r = nightRange();
+        var from = mgEsc(nlClockText(r.from)), to = mgEsc(nlClockText(r.to));
+        msg.innerHTML = from + " ~ " + to + "는 잠금 시간이에요. " + to + "가 되면 저절로 열려요.<br>" +
+          "부모님이 오른쪽에서 비밀번호나 패턴으로 잠금을 풀어 주세요.";
+      }
     }
     if(on){
       /* 잠금 화면이 덮기 전에 열려 있던 팝업을 정리한다 */
@@ -9894,12 +9923,15 @@ body.tf-night{overflow:hidden;}
   /* 그 밤 잠금을 푼다 — 부모님 확인(밤)·원격 잠금 해제와 같은 결과 */
   function nlUnlockNight(){
     var wasLocked = nightLocked();
+    tfRemoteLockSet(false);                         /* v23-r9 — 원격 잠금으로 잠겨 있었어도 부모님이 풀면 풀린다 */
     var nk = nightWindowKey();
     try{ if(nk) localStorage.setItem(NIGHT_UNLOCK_KEY, nk); }catch(e){}
     nlPin = ""; nlPinBusy = false; nlSetErr("");
     nightWasLocked = nightLocked();
     nightApply();
-    if(wasLocked && !nightWasLocked) tfToast("🔓 " + nlClockText(nightRange().to) + "까지 열었어요");
+    if(wasLocked && !nightWasLocked){
+      tfToast(nightHours() ? ("🔓 " + nlClockText(nightRange().to) + "까지 열었어요") : "🔓 잠금을 풀었어요 — 이제 볼 수 있어요!");
+    }
   }
   function nlSubmitPin(v){
     v = String(v || "");
@@ -10076,10 +10108,11 @@ body.tf-night{overflow:hidden;}
     document.body.style.overflow = "";
     if(gatePurpose === "night"){
       /* 그 밤 구간만 열어 둔다 — 아침 9시(잠금 끝 시각)가 지나면 다시 잠근다 */
+      tfRemoteLockSet(false);
       var nk = nightWindowKey();
       try{ if(nk) localStorage.setItem(NIGHT_UNLOCK_KEY, nk); }catch(e){}
       nightApply();
-      tfToast("🔓 " + nlClockText(nightRange().to) + "까지 열었어요");
+      tfToast(nightHours() ? ("🔓 " + nlClockText(nightRange().to) + "까지 열었어요") : "🔓 잠금을 풀었어요 — 이제 볼 수 있어요!");
       return;
     }
     if(gatePurpose === "settings"){
@@ -10317,14 +10350,16 @@ body.tf-night{overflow:hidden;}
     });
   }
 
-  /* ================= 📡 원격 잠금 해제 (루틴 확인 앱 → 구글 드라이브 신호) =================
-     2026-12-26 · v23 유지(r7)
+  /* ================= 📡 원격 잠금 · 해제 (루틴 확인 앱 → 구글 드라이브 신호) =================
+     2026-12-26 · v23 유지(r7) → 2026-12-27 원격 잠금 추가(r9)
      · 부모 폰의 루틴 확인 앱(routine-check)이 구글 드라이브의 예약 날짜 파일
        (luka-backup-2099-12-31.json)의 state.ctl.cmds 에
-       { id, ts, at, targetDate:'YYYY-MM-DD', kind:'transformers_unlock' } 를 남긴다.
+       { id, ts, at, targetDate:'YYYY-MM-DD', kind:'transformers_unlock' | 'transformers_lock' } 를 남긴다.
      · 이 앱은 5초마다 그 신호를 읽고(잠금 화면이 떠 있어도 계속 · 화면 복귀/online 때 즉시)
-       targetDate 가 오늘인 것 중 아직 처리하지 않은 id 이면 그 밤 잠금을 곧바로 푼다 —
-       새로고침 없이 잠금 화면이 사라지고 정상 화면이 보인다.
+       targetDate 가 오늘인 것 중 아직 처리하지 않은 id 이면(시각 순 · 마지막 명령이 이김) 바로 반영한다.
+       - transformers_unlock — 그 밤 잠금·원격 잠금을 곧바로 푼다(새로고침 없이 잠금 화면이 사라짐).
+       - transformers_lock — 기존 원격 해제·허용 상태를 비우고 강제 잠금(autobotDex.remoteLock.v1)으로 바꿔
+         새로고침 없이 잠금 화면을 덮는다. 부모님 확인(비번·패턴) 또는 transformers_unlock 으로 풀린다.
      · 적용한 id 는 확인 파일(luka-backup-2099-12-30.json)의 state.ctl 배열에 합쳐 적는다
        (루틴 앱의 보상 확인 ack·totals·다른 앱의 ctl 을 덮어쓰지 않게 먼저 읽어 합친다).
      · 주소는 ⚙️ 잠금 설정에서 넣거나 주소창 ?exec=… 로 한 번 열면 자동 저장된다.
@@ -10336,6 +10371,7 @@ body.tf-night{overflow:hidden;}
   var TF_REMOTE_ACK_DAY = "2099-12-30";
   var TF_REMOTE_POLL_MS = 5000;
   var TF_REMOTE_KIND = "transformers_unlock";
+  var TF_REMOTE_KINDS = { transformers_unlock: 1, transformers_lock: 1 };
   var tfRemoteExec = "";
   var tfRemoteBusy = false;
   var tfRemoteAckBusy = false;
@@ -10453,9 +10489,10 @@ body.tf-night{overflow:hidden;}
       }
     });
   }
-  /* 그 밤 잠금을 푼다 — '부모님 확인'(밤)과 같은 결과: 그 밤 구간 키를 저장하고 잠금 화면을 닫는다 */
+  /* 그 밤 잠금·원격 잠금을 푼다 — '부모님 확인'(밤)과 같은 결과: 그 밤 구간 키를 저장하고 잠금 화면을 닫는다 */
   function tfRemoteUnlockNight(){
     var wasLocked = nightLocked();
+    tfRemoteLockSet(false);                     /* v23-r9 — 원격 잠금(transformers_lock) 상태도 같이 비운다 */
     var k = nightWindowKey();
     if(k && nightUnlockSaved() !== k){
       try{ localStorage.setItem(NIGHT_UNLOCK_KEY, k); }catch(e){}
@@ -10470,9 +10507,30 @@ body.tf-night{overflow:hidden;}
     nightWasLocked = nightLocked();
     nightApply();
     if(wasLocked && !nightWasLocked){
-      tfToast("🔓 원격으로 잠금을 풀었어요 — " + nlClockText(nightRange().to) + "까지 볼 수 있어요");
+      tfToast(k ? ("🔓 원격으로 잠금을 풀었어요 — " + nlClockText(nightRange().to) + "까지 볼 수 있어요")
+                : "🔓 원격으로 잠금을 풀었어요 — 이제 볼 수 있어요!");
     }
     return wasLocked && !nightWasLocked;
+  }
+  /* 지금 바로 잠근다 — 기존 원격 해제·허용 상태(그 밤 해제 키 · 오늘 미니게임 부모 허용)를 비우고
+     강제 잠금으로 바꿔 새로고침 없이 잠금 화면(#nightLock)을 덮는다 (transformers_lock) */
+  function tfRemoteLockNow(){
+    var wasLocked = nightLocked();
+    tfRemoteLockSet(true);
+    try{ localStorage.removeItem(NIGHT_UNLOCK_KEY); }catch(e){}
+    TLOCK.parentOpen = "";
+    saveTfLock();
+    var gate = document.getElementById("tfGate");
+    if(gate && gate.classList.contains("open")){
+      tfOpen("tfGate", false);
+      document.body.style.overflow = "";
+    }
+    nightWasLocked = nightLocked();
+    nightApply();
+    if(!wasLocked && nightWasLocked){
+      tfToast("🔒 부모님이 잠갔어요 — 부모님 확인으로 열 수 있어요");
+    }
+    return nightWasLocked;
   }
   function tfRemoteTick(force){
     if(tfRemoteBusy || !tfRemoteExec || document.hidden) return;
@@ -10492,14 +10550,18 @@ body.tf-night{overflow:hidden;}
       var today = todayKey();
       var seen = tfRemoteSeenLoad();
       var todo = cmds.filter(function(c){
-        return c && typeof c.id === "string" && c.id && c.kind === TF_REMOTE_KIND &&
+        return c && typeof c.id === "string" && c.id && TF_REMOTE_KINDS[c.kind] &&
                c.targetDate === today && seen.indexOf(String(c.id)) < 0;
       }).sort(function(a, b){ return Number(a.ts || 0) - Number(b.ts || 0); });
       if(todo.length){
         var ids = todo.map(function(c){ return String(c.id); });
         ids.forEach(function(id){ seen.push(id); });
         tfRemoteSeenSave(seen);
-        try{ tfRemoteUnlockNight(); }catch(e){}
+        var last = todo[todo.length - 1].kind;           /* 시각 순 마지막 명령이 이긴다 */
+        try{
+          if(last === "transformers_lock") tfRemoteLockNow();
+          else tfRemoteUnlockNight();
+        }catch(e){}
         var pend = tfRemotePendLoad();
         ids.forEach(function(id){ if(pend.indexOf(id) < 0) pend.push(id); });
         tfRemotePendSave(pend);
@@ -10540,8 +10602,9 @@ body.tf-night{overflow:hidden;}
     document.addEventListener("visibilitychange", function(){ if(!document.hidden) tfRemoteTick(true); });
     window.addEventListener("online", function(){ tfRemoteTick(true); });
     window.addEventListener("pageshow", function(){ tfRemoteTick(true); });
-    window.__tfRemote = { pollMs: TF_REMOTE_POLL_MS, kind: TF_REMOTE_KIND,
-      url: function(){ return tfRemoteExec; }, seen: tfRemoteSeenLoad, pending: tfRemotePendLoad, tick: tfRemoteTick };
+    window.__tfRemote = { pollMs: TF_REMOTE_POLL_MS, kind: TF_REMOTE_KIND, kinds: Object.keys(TF_REMOTE_KINDS),
+      url: function(){ return tfRemoteExec; }, seen: tfRemoteSeenLoad, pending: tfRemotePendLoad, tick: tfRemoteTick,
+      locked: nightLocked, remoteLock: tfRemoteLockOn };
     tfRemoteTick(true);
   }
 
